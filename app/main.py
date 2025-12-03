@@ -37,10 +37,9 @@ from app.models.calculation import Calculation  # Database model for calculation
 from app.models.user import User  # Database model for users
 from app.schemas.calculation import CalculationBase, CalculationResponse, CalculationUpdate  # API request/response schemas
 from app.schemas.token import TokenResponse  # API token schema
-from app.schemas.user import UserCreate, UserResponse, UserLogin  # User schemas
+from app.schemas.user import UserCreate, UserResponse, UserLogin, UserUpdate, PasswordUpdate  # User schemas
 from app.database import Base, get_db, engine  # Database connection
-
-
+from app.auth.jwt import verify_password, get_password_hash
 # ------------------------------------------------------------------------------
 # Create tables on startup using the lifespan event
 # ------------------------------------------------------------------------------
@@ -161,6 +160,11 @@ def edit_calculation_page(request: Request, calc_id: str):
     """
     return templates.TemplateResponse("edit_calculation.html", {"request": request, "calc_id": calc_id})
 
+
+@app.get("/profile", response_class=HTMLResponse, tags=["web"])
+def profile_page(request: Request):
+    """Profile management page."""
+    return templates.TemplateResponse("profile.html", {"request": request})
 
 # ------------------------------------------------------------------------------
 # Health Endpoint
@@ -393,6 +397,77 @@ def delete_calculation(
     db.commit()
     return None
 
+# ------------------------------------------------------------------------------
+# User Profile Endpoints
+# ------------------------------------------------------------------------------
+@app.get("/users/me", response_model=UserResponse, tags=["users"])
+def read_users_me(
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """Get current user details."""
+    # Fetch the complete user from the database using the ID from the token
+    db_user = db.query(User).filter(User.id == current_user.id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return db_user
+
+@app.put("/users/me", response_model=UserResponse, tags=["users"])
+def update_user_me(
+    user_update: UserUpdate,
+    current_user_response: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """Update current user profile information."""
+    # 1. Fetch DB user
+    db_user = db.query(User).filter(User.id == current_user_response.id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # Check for duplicates
+    if user_update.username and user_update.username != db_user.username:
+        if db.query(User).filter(User.username == user_update.username).first():
+            raise HTTPException(status_code=400, detail="Username already taken")
+            
+    if user_update.email and user_update.email != db_user.email:
+        if db.query(User).filter(User.email == user_update.email).first():
+            raise HTTPException(status_code=400, detail="Email already registered")
+
+    # Update fields
+    user_data = user_update.dict(exclude_unset=True)
+    for key, value in user_data.items():
+        setattr(db_user, key, value)
+
+    db_user.updated_at = datetime.now(timezone.utc)
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
+@app.put("/users/me/password", status_code=status.HTTP_204_NO_CONTENT, tags=["users"])
+def change_password(
+    password_update: PasswordUpdate,
+    current_user_response: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """Change current user password."""
+    # 1. Fetch the actual DB user object using the ID from the token
+    db_user = db.query(User).filter(User.id == current_user_response.id).first()
+    
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # 2. Verify old password using the DB object
+    if not verify_password(password_update.current_password, db_user.password):
+        raise HTTPException(status_code=400, detail="Incorrect current password")
+    
+    # 3. Update with new hashed password
+    db_user.password = get_password_hash(password_update.new_password)
+    db_user.updated_at = datetime.now(timezone.utc)
+    
+    db.add(db_user)
+    db.commit()
+    return None
 
 # ------------------------------------------------------------------------------
 # Main Block to Run the Server

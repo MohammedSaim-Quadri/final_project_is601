@@ -99,8 +99,8 @@ jobs:
         with:
           push: true
           tags: |
-            saimquadri/601_module14:latest
-            saimquadri/601_module14:${{ github.sha }}
+            saimquadri/601_finalproj:latest
+            saimquadri/601_finalproj:${{ github.sha }}
           platforms: linux/amd64,linux/arm64
-          cache-from: type=registry,ref=saimquadri/601_module14:cache
+          cache-from: type=registry,ref=saimquadri/601_finalproj:cache
           cache-to: type=inline,mode=max
