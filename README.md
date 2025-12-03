@@ -1,33 +1,36 @@
-# IS601 Module 14: BREAD Functionality & E2E Testing
+# IS601 Final Project: Calculator App with User Profiles
 
-This project implements a FastAPI-based calculation application with **JWT Authentication** and full **BREAD (Browse, Read, Edit, Add, Delete)** functionality. It includes a complete frontend interface and automated End-to-End (E2E) testing using **Playwright**.
+This project is a full-stack web application built with **FastAPI** and **SQLAlchemy**. It features a complete **BREAD (Browse, Read, Edit, Add, Delete)** system for managing calculations and a secure **User Profile Management** system. The application is fully containerized using **Docker** and tested end-to-end with **Playwright**.
 
 ---
 
 ## Docker Hub Repository
 
-**[Link to Docker Hub Repository](https://hub.docker.com/r/saimquadri/601_module14)**
-
+**[Link to Docker Hub Repository](https://hub.docker.com/r/saimquadri/601_finalproj)**
+*(Note: Ensure this link points to your actual Docker Hub repo)*
 
 ---
 
-## Features Implemented (Module 14)
+## Features Implemented
 
-### 1. BREAD Operations (Calculations)
-The application now supports the full lifecycle of calculation data:
-- **Browse:** View a list of all past calculations on the Dashboard.
-- **Read:** Click "View" to see details of a specific calculation.
-- **Edit:** Click "Edit" to modify input values (results auto-recalculate).
-- **Add:** Create new calculations (Addition, Subtraction, Multiplication, Division).
-- **Delete:** Remove calculations with a confirmation dialog.
+### 1. User Profile Management (Final Project Feature)
+A complete system for users to manage their account details securely:
+- **Edit Profile:** Users can update their First Name, Last Name, Email, and Username via a dedicated Profile page (`/profile`).
+- [cite_start]**Change Password:** Secure password change functionality that requires verification of the *current* password before hashing and saving the *new* password[cite: 147].
+- **Live Updates:** The frontend UI updates instantly upon successful changes without requiring a full page reload.
 
-### 2. Automated E2E Testing
-- **Playwright Tests:** New browser-based tests (`tests/e2e/test_calculator_ui.py`) verify the entire UI flow:
-  - Logging in.
-  - Creating a calculation.
-  - Editing inputs and verifying updates.
-  - Deleting records and verifying removal.
-  - Handling errors (e.g., Division by Zero).
+### 2. BREAD Operations for Calculations (Module 14)
+The application supports the full lifecycle of calculation data:
+- [cite_start]**Browse:** View a list of all past calculations on the Dashboard[cite: 546].
+- [cite_start]**Read:** Click "View" to see details of a specific calculation[cite: 534].
+- [cite_start]**Edit:** Click "Edit" to modify input values (results auto-recalculate)[cite: 535].
+- [cite_start]**Add:** Create new calculations (Addition, Subtraction, Multiplication, Division)[cite: 544].
+- [cite_start]**Delete:** Remove calculations with a confirmation dialog[cite: 551].
+
+### 3. Automated E2E Testing
+- **Playwright Tests:** Comprehensive browser-based tests verify the entire user journey:
+  - `tests/e2e/test_profile_ui.py`: Verifies updating profile info and the security flow of changing passwords.
+  - `tests/e2e/test_calculator_ui.py`: Verifies the full BREAD flow for calculations.
 
 ---
 
@@ -51,21 +54,24 @@ pip install -r requirements.txt
 # Install Playwright browsers (Required for tests)
 playwright install
 ```
+
 ### 2. Database Setup
 Ensure Docker is running, then start the database container:
 
 ```Bash
 
 docker-compose up -d db
-🏃‍♂️ Running the Application
 ```
-Start the Server:
 
+## Running the Application
+
+### 1.Start the Server:
 ```Bash
 
 uvicorn app.main:app --reload
-Access the App: Open your browser to: http://127.0.0.1:8000
 ```
+
+### 2. Access the App: Open your browser to: http://127.0.0.1:8000
 
 ## Running Tests
 ### 1. Run All Tests (Unit + Integration + E2E)
@@ -73,8 +79,15 @@ Access the App: Open your browser to: http://127.0.0.1:8000
 
 pytest
 ```
-### 2. Run BREAD UI Tests (Module 14 Specific)
-To verify the frontend interactions (Login -> Add -> Edit -> Delete):
+
+### 2. Run Specific E2E Tests
+To verify the new User Profile feature:
+
+```Bash
+
+pytest tests/e2e/test_profile_ui.py
+```
+To verify the Calculation BREAD flow:
 
 ```Bash
 
@@ -84,10 +97,10 @@ pytest tests/e2e/test_calculator_ui.py
 ## CI/CD Pipeline
 This repository uses GitHub Actions to:
 
-Set up a Python 3.10 environment.
+1. Set up a Python 3.10 environment.
 
-Spin up a Service Container (Postgres).
+2. Spin up a Service Container (Postgres).
 
-Run all tests (pytest).
+3. Run all tests (pytest) to ensure code quality.
 
-Build and Push the Docker image to Docker Hub upon success.
+4. Build and Push the Docker image to Docker Hub automatically upon success.
