@@ -7,7 +7,6 @@ This project is a full-stack web application built with **FastAPI** and **SQLAlc
 ## Docker Hub Repository
 
 **[Link to Docker Hub Repository](https://hub.docker.com/r/saimquadri/601_finalproj)**
-*(Note: Ensure this link points to your actual Docker Hub repo)*
 
 ---
 
@@ -16,16 +15,16 @@ This project is a full-stack web application built with **FastAPI** and **SQLAlc
 ### 1. User Profile Management (Final Project Feature)
 A complete system for users to manage their account details securely:
 - **Edit Profile:** Users can update their First Name, Last Name, Email, and Username via a dedicated Profile page (`/profile`).
-- [cite_start]**Change Password:** Secure password change functionality that requires verification of the *current* password before hashing and saving the *new* password[cite: 147].
+- **Change Password:** Secure password change functionality that requires verification of the *current* password before hashing and saving the *new* password.
 - **Live Updates:** The frontend UI updates instantly upon successful changes without requiring a full page reload.
 
 ### 2. BREAD Operations for Calculations (Module 14)
 The application supports the full lifecycle of calculation data:
-- [cite_start]**Browse:** View a list of all past calculations on the Dashboard[cite: 546].
-- [cite_start]**Read:** Click "View" to see details of a specific calculation[cite: 534].
-- [cite_start]**Edit:** Click "Edit" to modify input values (results auto-recalculate)[cite: 535].
-- [cite_start]**Add:** Create new calculations (Addition, Subtraction, Multiplication, Division)[cite: 544].
-- [cite_start]**Delete:** Remove calculations with a confirmation dialog[cite: 551].
+- **Browse:** View a list of all past calculations on the Dashboard.
+- **Read:** Click "View" to see details of a specific calculation.
+- **Edit:** Click "Edit" to modify input values (results auto-recalculate).
+- **Add:** Create new calculations (Addition, Subtraction, Multiplication, Division).
+- **Delete:** Remove calculations with a confirmation dialog.
 
 ### 3. Automated E2E Testing
 - **Playwright Tests:** Comprehensive browser-based tests verify the entire user journey:
